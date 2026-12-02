@@ -302,44 +302,20 @@ mutation DeleteProductById($productId: ID!) {
 export const ProductByIdQuery = gql(`
 query ProductById($id: ID!) {
   productById(id: $id) {
+    # 상세 화면·SEO 에 쓰는 필드만. 원가·수수료·내부 메모·매니저 정보는 공개 API 에서 막혀 있다
     id
-    commissionCompany
-    cost
-    createdAt
-    dateDeparture
-    isBlock
-    price
-    updatedAt
-    managerId
     name
-    memo
-    fax
-    isActive
-    isWeb
-    isBest
-    course {
-      id
-      name
-      fax
-    }
+    type
+    summary
+    thumbnailImage
     category1
     category2
     category3
-    memoNotice
-    memoManager
-    memoEtc
-    type
     inclusives
     exclusives
-    summary
     schedulePc
     benefit
     notice
-    caution
-    scheduleTablePc
-    courseAddress
-    cancellationPolicy
-    thumbnailImage
   }
 }
 `);

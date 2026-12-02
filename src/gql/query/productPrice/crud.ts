@@ -22,7 +22,6 @@ query productPriceListInfinityQuery(
         productId
         date
         price
-        cost
         memo
       }
     }

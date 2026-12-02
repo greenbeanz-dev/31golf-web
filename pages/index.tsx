@@ -33,9 +33,18 @@ function Home({
             content="08ba381fe75c153d92e20403a5d7e706eb6eadda"
           />
           <meta
-            name="naver-site-verification"
-            content="08ba381fe75c153d92e20403a5d7e706eb6eadda"
+            name="description"
+            content="국내·제주·해외 골프 투어 전문 31골프. 골프장 예약과 맞춤 견적을 한 번에."
           />
+          <link rel="canonical" href="https://www.31golf.com/" />
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content="31골프" />
+          <meta property="og:title" content="국내/해외골프는 역시 31골프" />
+          <meta
+            property="og:description"
+            content="국내·제주·해외 골프 투어 전문 31골프. 골프장 예약과 맞춤 견적을 한 번에."
+          />
+          <meta property="og:url" content="https://www.31golf.com/" />
         </Head>
         <div className="min-h-10" />
         <메인Page />

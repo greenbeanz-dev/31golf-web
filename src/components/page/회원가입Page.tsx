@@ -124,10 +124,13 @@ export function 회원가입Page() {
   };
 
   const verificationCode = async () => {
-    const { data } = await axios.get<any>(`/api/customer?id=${customerId}`);
+    // 인증번호 비교는 서버에서 한다 (인증번호를 브라우저로 내려보내지 않음)
+    const { data } = await axios.post<{ ok: boolean }>("/api/customer", {
+      id: customerId,
+      code,
+    });
 
-    console.log("인증번호: ", data.verification_code);
-    if (data.verification_code === code) {
+    if (data.ok) {
       setIsVertify(true);
     } else {
       alert("인증번호가 일치하지 않습니다.");
