@@ -31,6 +31,8 @@ function Detail({
         id={`product-detail-${String(id)}`}
         resetKeys={[id]}
         skeleton={<GolfDetailSample />}
+        // 부모가 items-center 라 래퍼가 내용 폭(캐러셀 이미지)만큼 늘어나지 않도록 폭을 고정
+        className="w-full min-w-0"
       >
         <골프상세Page
           productId={Number(id)}
