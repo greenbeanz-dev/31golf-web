@@ -42,7 +42,9 @@ function MyApp({ Component, pageProps }: AppProps) {
           queries: {
             useErrorBoundary: true,
             suspense: true,
-            retry: 1,
+            // 서버 렌더링 중에는 GQL URL 이 상대경로라 요청이 늘 실패한다.
+            // 재시도하면 1초를 기다린 뒤 다시 실패하므로 서버에서는 바로 포기하고 브라우저에서 불러온다.
+            retry: typeof window === "undefined" ? false : 1,
             refetchOnWindowFocus: false,
             refetchOnMount: false,
           },

@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import prisma from "../../src/lib/prisma";
 import { NextApiRequest, NextApiResponse } from "next";
 
 BigInt.prototype["toJSON"] = function () {
@@ -10,7 +10,6 @@ export default async function handler(
 ) {
   if (req.method === "GET") {
     try {
-      const prisma = new PrismaClient();
       const allPopupList = await prisma.web_setting.findMany({
         where: {
           type: {
@@ -36,7 +35,6 @@ export default async function handler(
 
   if (req.method === "POST") {
     try {
-      const prisma = new PrismaClient();
 
       const { image, type, url, display_begin, display_end } = req.body;
 
@@ -67,7 +65,6 @@ export default async function handler(
     try {
       const params = req.query;
       const { id } = params;
-      const prisma = new PrismaClient();
       const deletedItem = await prisma.web_setting.delete({
         where: {
           id: Number(id),
