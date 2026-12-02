@@ -39,8 +39,6 @@ export const 상품캘린더: React.FC<I상품캘린더Props> = ({
   const events = useProductPriceCalendarInfiniteQueryBody(
     (state) => state.list
   );
-  const [calendarWidth, setCalendarWidth] = useState(0);
-  const [calendarY, setCalendarY] = useState(0);
 
   const router = useRouter();
   const { id: productId } = router.query;
@@ -184,25 +182,6 @@ export const 상품캘린더: React.FC<I상품캘린더Props> = ({
     });
   }, []);
 
-  // 캘린더 width, Y를 읽어옴
-  useEffect(() => {
-    const updateWidth = () => {
-      const calendarElement = document.querySelector(".rbc-calendar");
-
-      if (calendarElement) {
-        setCalendarWidth((calendarElement as any).offsetWidth);
-        setCalendarY(calendarElement.getBoundingClientRect().y);
-      }
-    };
-    setTimeout(() => {
-      updateWidth(); // 초기 렌더링시 width를 가져오기 위해 delay를 둠
-    }, 200);
-    window.addEventListener("resize", updateWidth);
-    return () => {
-      window.removeEventListener("resize", updateWidth);
-    };
-  }, []);
-
   if (!renderCalendar) {
     return null;
   }
@@ -216,7 +195,8 @@ export const 상품캘린더: React.FC<I상품캘린더Props> = ({
       >
         <PriceLoader />
       </SkeletonBoundary>
-      <div style={{ height: 354, width: "100%" }}>
+      {/* 안내 박스가 이 박스 기준으로 붙도록 relative (스크롤해도 캘린더와 함께 움직임) */}
+      <div style={{ height: 354, width: "100%", position: "relative" }}>
         <Calendar
           defaultDate={new Date()}
           backgroundColor={"#fff"}
@@ -242,24 +222,21 @@ export const 상품캘린더: React.FC<I상품캘린더Props> = ({
             },
           }}
         />
-      </div>
-      {/* width, Y가 초기값일 때는 보여주지 않음(화면 전환을 부드럽게 보이기 위해)  */}
-      {events &&
-        eventsInSelectMonth.length === 0 &&
-        calendarWidth !== 0 &&
-        calendarY !== 0 && (
+        {events && eventsInSelectMonth.length === 0 && (
           <div
             className="cursor-pointer"
             onClick={() => {
               window.open("https://pf.kakao.com/_GxmjIxj/chat", "_blank");
             }}
             style={{
-              zIndex: 100,
+              // 고정되는 예약 패널(z-index 20)보다 아래에 깔리도록 낮게 둔다
+              zIndex: 10,
               opacity: 0.9,
-              width: calendarWidth,
-              height: 250,
               position: "absolute",
-              top: calendarY + 100,
+              left: 0,
+              right: 0,
+              top: 100,
+              height: 250,
               backgroundColor: theme.colors.primary,
               color: "white",
               fontSize: isMobile ? "20px" : "30px",
@@ -276,6 +253,7 @@ export const 상품캘린더: React.FC<I상품캘린더Props> = ({
             고객센터로 연락주세요.
           </div>
         )}
+      </div>
     </div>
   );
 };

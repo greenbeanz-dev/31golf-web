@@ -19,10 +19,9 @@ const 상품유의사항 = ({ notice }: 상품유의사항Props) => {
           className="w-full h-auto"
         />
       ) : (
-        <div className="w-full overflow-x-auto">
-          <div className="text-[14px] font-normal text-opacity-70 whitespace-pre">
-            {notice}
-          </div>
+        // 원문 줄바꿈은 살리고, 긴 줄은 가로 스크롤 대신 화면 폭에서 줄넘김
+        <div className="w-full min-w-0 text-[14px] font-normal text-opacity-70 whitespace-pre-wrap break-words [word-break:keep-all]">
+          {notice}
         </div>
       )}
     </div>

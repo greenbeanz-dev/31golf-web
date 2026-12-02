@@ -46,7 +46,12 @@ const 상품일정상세 = ({
           <div className="w-full">
             <div className="text-xl font-bold">일정 상세</div>
             {isMobile && <div className="pt-6" />}
-            <Accordion variant="light" selectionMode="multiple">
+            <Accordion
+              variant="light"
+              selectionMode="multiple"
+              // 1일차는 처음부터 펼쳐서 보여준다 (AccordionItem key 가 index)
+              defaultExpandedKeys={["0"]}
+            >
               {scheduleList.map((data, index) => (
                 <AccordionItem
                   key={index}
@@ -81,7 +86,7 @@ const 상품일정상세 = ({
               ))}
             </Accordion>
           </div>
-          <div className="pl-8" />
+          {!isMobile && <div className="pl-8" />}
         </div>
       )}
       <div className="flex flex-1">
@@ -135,7 +140,7 @@ const 상품일정상세 = ({
 
 const GuideInfo = ({ icon, description }) => {
   return (
-    <div className="w-96 h-9 justify-start items-center gap-4 inline-flex">
+    <div className="w-full max-w-96 min-h-9 justify-start items-center gap-4 inline-flex">
       <div className="h-9 px-4 py-2 bg-[#004964] bg-opacity-10 rounded-xl justify-center items-center gap-2 flex">
         {icon === "car" && <FaCarSide size={16} color={theme.colors.primary} />}
         {icon === "flag" && (
