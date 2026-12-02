@@ -1,7 +1,7 @@
 import { SkeletonBoundary } from "@component/error/SkeletonBoundary";
 import { GolfDetailSample } from "@component/page/GolfDetailSample";
 import { 골프상세Page } from "@component/page/골프상세Page";
-import { PrismaClient } from "@prisma/client";
+import prisma from "../../../src/lib/prisma";
 import Head from "next/head";
 import { useRouter } from "next/router";
 
@@ -48,7 +48,6 @@ export default Detail;
 export const getServerSideProps = async ({ params }) => {
   const id = params.id;
 
-  const prisma = new PrismaClient();
   const productImageResponse = await prisma.product_image.findMany({
     select: {
       id: true,

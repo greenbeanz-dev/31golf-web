@@ -1,7 +1,7 @@
 import CommonModal from "@component/molecule/modal/CommonModal";
 import 메인Page from "@component/page/메인Page";
 import { Checkbox, useDisclosure } from "@nextui-org/react";
-import { PrismaClient } from "@prisma/client";
+import prisma from "../src/lib/prisma";
 import Head from "next/head";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -48,7 +48,6 @@ function Home({
 export default Home;
 
 export async function getServerSideProps() {
-  const prisma = new PrismaClient();
 
   const popUpResponse = await prisma.web_setting.findFirst({
     select: {

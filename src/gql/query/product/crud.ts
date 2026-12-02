@@ -50,46 +50,25 @@ query productListInfinityQuery(
     edges {
       cursor
       node {
+        # 목록 카드·필터에 쓰는 필드만. 긴 본문(notice, cancellationPolicy 등)은 상세의 productById 로 받는다
         id
-        commissionCompany
-        cost
-        createdAt
-        dateDeparture
-        isBlock
-        price
-        updatedAt
-        managerId
         name
-        memo
+        type
+        price
+        summary
+        thumbnailImage
         note
-        fax
-        isActive
-        isWeb
+        inclusives
+        category1
+        category2
+        category3
+        dateDeparture
         isBest
-        isMain
+        sort
         course {
           id
           name
         }
-        category1
-        category2
-        category3
-        memoNotice
-        memoManager
-        memoEtc
-        type
-        inclusives
-        exclusives
-        summary
-        schedulePc
-        benefit
-        notice
-        caution
-        scheduleTablePc
-        courseAddress
-        cancellationPolicy
-        thumbnailImage
-        sort
       }
     }
   }
