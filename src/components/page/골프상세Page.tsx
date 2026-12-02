@@ -303,8 +303,9 @@ export function 골프상세Page({
         <div className="pt-8" />
         {/* 예약 가이드  */}
         <div className="flex w-full overflow-hidden">
-          <div className="flex ">
-            <div className="">
+          {/* min-w-0: 긴 본문이 이 영역을 화면보다 넓히지 않고 안에서 줄넘김되도록 */}
+          <div className="flex min-w-0">
+            <div className="min-w-0 w-full">
               {!isMobile && <예약가이드 예약가이드Ref={예약가이드Ref} />}
               <div className="pt-10" />
               <상품일정상세
@@ -335,6 +336,9 @@ export function 골프상세Page({
                     position: fixed ? "fixed" : "absolute",
                     top: fixed ? `${HEADER_HEIGHT}px` : `700px`, // header height만큼 넣어줘야 이쁘게 스크롤 됨
                     width: "354px",
+                    // 스크롤로 고정되면 위쪽 캘린더 영역과 겹치므로 배경을 깔고 그 위에 올린다
+                    zIndex: 20,
+                    backgroundColor: "white",
                   }}
                 >
                   <상품예약버튼
