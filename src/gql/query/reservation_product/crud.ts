@@ -105,7 +105,6 @@ export const CreateReservationProductQuery = gql(`
         name
         dateDeparture
         price
-        cost
       }
     }
   }
