@@ -1,7 +1,18 @@
+import type { ProductSearchScope } from "@/gql/query/product/useProductSearchQuery";
+import { useProductSearchSuggest } from "@/gql/query/product/useProductSearchSuggest";
+import HeaderSearchSuggest, {
+  type SuggestProduct,
+} from "@component/organism/HeaderSearchSuggest";
 import { Input } from "@nextui-org/react";
 import Image from "next/image";
 import { useRouter } from "next/router";
-import { useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
 
 type HeaderSearchBarProps = {
   variant: "desktop" | "mobile";
@@ -10,28 +21,91 @@ type HeaderSearchBarProps = {
 export default function HeaderSearchBar({ variant }: HeaderSearchBarProps) {
   const router = useRouter();
   const [keyword, setKeyword] = useState("");
+  const [isOpen, setIsOpen] = useState(false);
+  // 키보드로 고른 항목. products.length 는 "전체보기" 버튼, -1 은 선택 없음
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const containerRef = useRef<HTMLFormElement>(null);
 
-  const submitSearch = () => {
-    const trimmed = keyword.trim();
-    if (!trimmed) return;
+  const { products, countsByScope, totalCount, isLoading } =
+    useProductSearchSuggest(keyword);
+
+  const trimmed = keyword.trim();
+  const showSuggest = isOpen && trimmed.length > 0;
+
+  useEffect(() => {
+    setActiveIndex(-1);
+  }, [trimmed]);
+
+  // 바깥 클릭 시 닫기
+  useEffect(() => {
+    if (!isOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (!containerRef.current?.contains(e.target as Node)) setIsOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [isOpen]);
+
+  // 페이지 이동 시 닫기
+  useEffect(() => {
+    const close = () => setIsOpen(false);
+    router.events.on("routeChangeStart", close);
+    return () => router.events.off("routeChangeStart", close);
+  }, [router.events]);
+
+  const reset = () => {
     setKeyword("");
-    router.push(`/search?q=${encodeURIComponent(trimmed)}`);
+    setIsOpen(false);
+    setActiveIndex(-1);
+  };
+
+  const goToSearch = (scope?: ProductSearchScope) => {
+    if (!trimmed) return;
+    const scopeParam = scope ? `&scope=${scope}` : "";
+    reset();
+    router.push(`/search?q=${encodeURIComponent(trimmed)}${scopeParam}`);
+  };
+
+  const goToProduct = (product: SuggestProduct) => {
+    reset();
+    router.push(`/detail/${product.id}`);
   };
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    submitSearch();
+    if (showSuggest && activeIndex >= 0 && activeIndex < products.length) {
+      goToProduct(products[activeIndex]);
+      return;
+    }
+    goToSearch();
+  };
+
+  const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Escape") {
+      setIsOpen(false);
+      return;
+    }
+    if (!showSuggest) return;
+    const lastIndex = products.length; // 전체보기 버튼
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActiveIndex((i) => (i >= lastIndex ? 0 : i + 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActiveIndex((i) => (i <= 0 ? lastIndex : i - 1));
+    }
   };
 
   const isMobile = variant === "mobile";
 
   return (
     <form
+      ref={containerRef}
       onSubmit={onSubmit}
       className={
         isMobile
-          ? "w-full bg-white py-3"
-          : "flex items-center shrink-0 self-end"
+          ? "relative w-full bg-white py-3"
+          : "relative flex items-center shrink-0 self-end"
       }
     >
       <div
@@ -43,9 +117,18 @@ export default function HeaderSearchBar({ variant }: HeaderSearchBarProps) {
       >
         <Input
           aria-label="상품 검색"
+          aria-autocomplete="list"
+          aria-controls="header-search-suggest"
+          aria-expanded={showSuggest}
+          autoComplete="off"
           placeholder="상품명을 검색해보세요"
           value={keyword}
-          onValueChange={setKeyword}
+          onValueChange={(value) => {
+            setKeyword(value);
+            setIsOpen(true);
+          }}
+          onFocus={() => setIsOpen(true)}
+          onKeyDown={onKeyDown}
           size={isMobile ? "sm" : "md"}
           variant="flat"
           classNames={{
@@ -75,6 +158,22 @@ export default function HeaderSearchBar({ variant }: HeaderSearchBarProps) {
           />
         </button>
       </div>
+
+      {showSuggest && (
+        <HeaderSearchSuggest
+          keyword={trimmed}
+          products={products as SuggestProduct[]}
+          countsByScope={countsByScope}
+          totalCount={totalCount}
+          isLoading={isLoading}
+          activeIndex={activeIndex}
+          onHoverIndex={setActiveIndex}
+          onSelectProduct={goToProduct}
+          onSelectScope={goToSearch}
+          onShowAll={() => goToSearch()}
+          isMobile={isMobile}
+        />
+      )}
     </form>
   );
 }

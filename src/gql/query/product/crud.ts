@@ -364,3 +364,29 @@ query ProductById($id: ID!) {
   }
 }
 `);
+
+export const ProductSearchSuggestQuery = gql(`
+query productSearchSuggestQuery(
+  $first: Int,
+  $searchQuery: String,
+) {
+  productList(
+    first: $first
+    searchQuery: $searchQuery
+    isSortType: "추천순"
+  ) {
+    edges {
+      node {
+        id
+        name
+        summary
+        category1
+        category2
+        category3
+        price
+        thumbnailImage
+      }
+    }
+  }
+}
+`);
